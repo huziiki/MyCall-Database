@@ -18,14 +18,14 @@ if '--download' in sys.argv:
  import requests
  raw.mkdir(exist_ok=True)
  for i,(_,_,url) in sources.items():
-  print('Downloading',i,flush=True)
- for attempt in range(3):
-  try:
-   r=requests.get(url,timeout=(15,150));r.raise_for_status()
-   if len(r.content)<10000:raise ValueError('empty response')
-   break
-  except Exception:
-   if attempt==2:raise
+   print('Downloading',i,flush=True)
+  for attempt in range(3):
+   try:
+    r=requests.get(url,timeout=(15,150));r.raise_for_status()
+    if len(r.content)<10000:raise ValueError('empty response')
+    break
+   except Exception:
+    if attempt==2:raise
    import time;time.sleep(8)
   (raw/str(i)).write_bytes(r.content)
 meta=PhoneMetadata.metadata_for_region('TW')
