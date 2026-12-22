@@ -1,4 +1,8 @@
 # MyCall 台灣市話簿
+
+[下載 Android 版 MyCall 1.1.0](https://github.com/huziiki/MyCall-Database/releases/download/app-v1.1.0/MyCall-1.1.0.apk)
+
+手機會透過 GitHub 下載更新，查詢、來電紀錄和個人標記不會上傳。程式安裝由使用者確認。
 每日台灣時間 03:23 排程重建，檢查未通過則保留上一版。最新電話簿請見 [Releases](https://github.com/huziiki/MyCall-Database/releases)。phonebook.gz 解壓後為 SQLite。各版本附原始來源與授權。資料有可能誤植、過期、共用或遭冒用，無法證明來電者身分。僅提供台灣機構與商家登記市話，未包含使用者資料或私人封鎖名單。
 MyCall  台灣機構市話簿  20261222
 
@@ -18,3 +22,4 @@ MyCall  台灣機構市話簿  20261222
 交通部觀光署　2026-12-22　餐飲 - 觀光資訊資料庫（3,654）　https://data.gov.tw/dataset/7779
 交通部觀光署　2026-12-22　旅館民宿 - 觀光資訊資料庫（6,993）　https://data.gov.tw/dataset/7780
 經濟部國際貿易署　2026-12-22　出進口廠商登記資料（209,004）　https://data.gov.tw/dataset/79641
+
