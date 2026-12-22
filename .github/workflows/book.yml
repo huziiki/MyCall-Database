@@ -1,0 +1,32 @@
+name: Phonebook
+on:
+  schedule:
+    - cron: '23 19 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: phonebook
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      TZ: Asia/Taipei
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests phonenumberslite==9.0.46
+      - name: Download and validate
+        run: python build.py raw out --download
+      - name: Publish complete snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="book-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          python pack.py out "$tag"
+          gh release create "$tag" out/manifest.json out/phonebook.gz out/來源與授權.txt --draft --title "MyCall 市話簿 $(date +%F)" --notes-file out/來源與授權.txt
+          gh release edit "$tag" --draft=false --latest
