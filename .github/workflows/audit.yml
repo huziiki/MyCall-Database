@@ -1,0 +1,60 @@
+name: Weekly phonebook audit
+on:
+  schedule:
+    - cron: '47 21 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency: weekly-audit
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      TZ: Asia/Taipei
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check the published phonebook and record the result
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/workflows/book.yml" --jq .state > state.txt
+          gh release download --pattern manifest.json --pattern phonebook.gz
+          python3 - <<'PY'
+          import datetime as dt, gzip, hashlib, json, pathlib, sqlite3
+          p = pathlib.Path
+          m = json.loads(p("manifest.json").read_text())
+          data = gzip.decompress(p("phonebook.gz").read_bytes())
+          if hashlib.sha256(data).hexdigest() != m["sha256"]:
+              raise ValueError("SHA-256 mismatch")
+          p("book.db").write_bytes(data)
+          db = sqlite3.connect("file:book.db?mode=ro&immutable=1", uri=True)
+          db.execute("pragma trusted_schema=OFF")
+          if db.execute("pragma integrity_check").fetchone() != ("ok",):
+              raise ValueError("Integrity check failed")
+          count = db.execute("select count(*) from phones").fetchone()[0]
+          sources = db.execute("select count(*) from sources").fetchone()[0]
+          if count != m["count"] or sources != 12:
+              raise ValueError("Unexpected record counts")
+          now = dt.datetime.now().astimezone()
+          age = (now.date() - dt.date.fromisoformat(m["date"])).days
+          state = p("state.txt").read_text().strip()
+          ok = state == "active" and 0 <= age <= 2
+          report = dict(checked=now.isoformat(timespec="seconds"), workflow=state,
+                        tag=m["tag"], snapshot=m["date"], age_days=age, phones=count,
+                        sources=sources, sha256=m["sha256"], status="ok" if ok else "attention")
+          p("audit.json").write_text(json.dumps(report,indent=2)+"\n")
+          PY
+          cat audit.json
+          path="repos/$GH_REPO/contents/audit.json"
+          params=()
+          if sha=$(gh api "$path" --jq .sha 2>/dev/null); then
+            params=(-f "sha=$sha")
+          fi
+          gh api --method PUT "$path" -f branch=main -f "message=Record phonebook audit $(date +%F)" -f "content=$(base64 -w0 audit.json)" "${params[@]}" --jq .commit.html_url
+          if [[ "$(jq -r .status audit.json)" != ok ]]; then
+            echo "::error::Daily workflow disabled or published data older than two days"
+            exit 1
+          fi
