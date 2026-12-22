@@ -18,7 +18,7 @@ if '--download' in sys.argv:
  import requests
  raw.mkdir(exist_ok=True)
  for i,(_,_,url) in sources.items():
-   print('Downloading',i,flush=True)
+  print('Downloading',i,flush=True)
   for attempt in range(3):
    try:
     r=requests.get(url,timeout=(15,150));r.raise_for_status()
@@ -26,7 +26,7 @@ if '--download' in sys.argv:
     break
    except Exception:
     if attempt==2:raise
-   import time;time.sleep(8)
+    import time;time.sleep(8)
   (raw/str(i)).write_bytes(r.content)
 meta=PhoneMetadata.metadata_for_region('TW')
 valid=re.compile(meta.fixed_line.national_number_pattern)
