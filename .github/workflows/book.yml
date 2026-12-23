@@ -20,6 +20,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install requests phonenumberslite==9.0.46
+      - name: Prepare previous release for fallback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -p manifest.json -p phonebook.gz -D previous || echo "::warning::Previous snapshot unavailable, all sources must succeed"
       - name: Download and validate
         run: python build.py raw out --download
       - name: Publish complete snapshot
