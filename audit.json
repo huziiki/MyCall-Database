@@ -1,11 +1,11 @@
 {
-  "checked": "2026-12-22T21:05:56+08:00",
+  "checked": "2026-12-28T09:43:28+08:00",
   "workflow": "active",
-  "tag": "book-51063518161-1",
-  "snapshot": "2026-12-22",
+  "tag": "book-52184727614-1",
+  "snapshot": "2026-12-28",
   "age_days": 0,
-  "phones": 253013,
+  "phones": 253012,
   "sources": 12,
-  "sha256": "f42ac1cbcf2aa57f1c96ef894f126a8bd91bad211b80f39923e810607fef5e46",
+  "sha256": "b112fa595ab9bb8329756636bd1bfbaae4fc52889cb9c8f5aec3178564f4eae1",
   "status": "ok"
 }
